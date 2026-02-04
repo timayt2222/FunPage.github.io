@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BM Fun Lab</title>
+  <meta name="theme-color" content="#070a12" />
+  <style>
+    :root{
+      --bg0:#050814;
+      --bg1:#070a12;
+      --glass: rgba(255,255,255,.06);
+      --glass2: rgba(255,255,255,.10);
+      --stroke: rgba(255,255,255,.14);
+      --stroke2: rgba(120,160,255,.18);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.60);
+      --accent: rgba(120,160,255,.95);
+      --accent2: rgba(160,120,255,.95);
+      --good: rgba(120,255,180,.95);
+      --bad: rgba(255,120,160,.95);
+      --shadow: 0 18px 50px rgba(0,0,0,.55);
+      --shadow2: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 22px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color: var(--text);
+      background:
+        radial-gradient(1200px 800px at 20% -10%, rgba(120,160,255,.16), transparent 60%),
+        radial-gradient(900px 700px at 90% 10%, rgba(160,120,255,.14), transparent 55%),
+        radial-gradient(900px 700px at 50% 120%, rgba(120,255,180,.10), transparent 50%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+
+    /* subtle animated noise + sheen */
+    .noise{
+      position:fixed; inset:0;
+      pointer-events:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+      opacity:.08;
+      animation: drift 10s linear infinite;
+    }
+    @keyframes drift { from{ transform:translate3d(0,0,0);} to{ transform:translate3d(-80px,30px,0);} }
+
+    .wrap{
+      max-width:1100px;
+      margin:0 auto;
+      padding: 28px 16px 70px;
+    }
+
+    header{
+      display:flex;
+      gap:16px;
+      align-items:flex-end;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom: 18px;
+    }
+
+    .title{
+      display:flex; flex-direction:column; gap:6px;
+    }
+    .title h1{
+      margin:0;
+      font-size: clamp(22px, 2.6vw, 34px);
+      letter-spacing:.3px;
+    }
+    .title p{
+      margin:0;
+      color:var(--muted);
+      font-size: 14px;
+    }
+
+    .top-actions{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+
+    .pill{
+      border:1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
+      box-shadow: var(--shadow2);
+      padding:10px 12px;
+      border-radius: 999px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .pill strong{ font-weight:700; }
+    .pill small{ color:var(--muted); }
+
+    .btn{
+      appearance:none;
+      border:1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      transition: transform .14s ease, border-color .14s ease, background .14s ease, box-shadow .14s ease;
+      box-shadow: var(--shadow2);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      user-select:none;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      border-color: var(--stroke2);
+      box-shadow: 0 14px 40px rgba(0,0,0,.42);
+    }
+    .btn:active{ transform: translateY(0px) scale(.98); }
+    .btn.primary{
+      border-color: rgba(120,160,255,.35);
+      background: linear-gradient(180deg, rgba(120,160,255,.22), rgba(255,255,255,.04));
+    }
+    .btn.danger{
+      border-color: rgba(255,120,160,.35);
+      background: linear-gradient(180deg, rgba(255,120,160,.18), rgba(255,255,255,.04));
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .card{
+      grid-column: span 6;
+      border: 1px solid var(--stroke);
+      background:
+        radial-gradient(900px 500px at 10% 0%, rgba(255,255,255,.10), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      position:relative;
+      overflow:hidden;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .card::after{
+      content:"";
+      position:absolute;
+      inset:-60px -60px auto auto;
+      width:160px; height:160px;
+      background: radial-gradient(circle at 30% 30%, rgba(120,160,255,.35), transparent 65%);
+      filter: blur(6px);
+      opacity:.55;
+      transform: rotate(18deg);
+      pointer-events:none;
+    }
+    .card h2{
+      margin:0 0 10px;
+      font-size: 16px;
+      letter-spacing:.2px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .sub{
+      margin:0 0 12px;
+      color:var(--muted);
+      font-size: 13px;
+      line-height:1.35;
+    }
+
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .display{
+      width:100%;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.25);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.04);
+      min-height: 64px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+    }
+
+    .big{
+      font-size: clamp(28px, 4vw, 44px);
+      letter-spacing:.5px;
+      text-shadow: 0 8px 30px rgba(0,0,0,.55);
+    }
+    .glow{
+      filter: drop-shadow(0 0 18px rgba(120,160,255,.35));
+    }
+
+    .tiny{
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .toast{
+      position:fixed;
+      left:50%;
+      top:18px;
+      transform: translateX(-50%);
+      border:1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
+      padding:10px 12px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .18s ease, transform .18s ease;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      z-index:10;
+      max-width:min(94vw, 720px);
+    }
+    .toast.show{
+      opacity:1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .dot{
+      width:10px;height:10px;border-radius:999px;
+      background: var(--accent);
+      box-shadow: 0 0 18px rgba(120,160,255,.55);
+      flex:0 0 auto;
+    }
+    .toast .msg{ font-size:13px; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+    /* responsive */
+    @media (max-width: 860px){
+      .card{ grid-column: span 12; }
+    }
+
+    /* fun shake */
+    .shake{ animation: shake .35s ease; }
+    @keyframes shake{
+      0%,100%{ transform:translate3d(0,0,0); }
+      20%{ transform:translate3d(-2px,1px,0); }
+      40%{ transform:translate3d(2px,-1px,0); }
+      60%{ transform:translate3d(-1px,-2px,0); }
+      80%{ transform:translate3d(1px,2px,0); }
+    }
+
+    .sr{ position:absolute; left:-9999px; }
+    a{ color: rgba(180,200,255,.95); text-decoration:none; }
+    a:hover{ text-decoration:underline; }
+  </style>
+</head>
+
+<body>
+  <div class="noise"></div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <div class="dot" id="toastDot"></div>
+    <div class="msg" id="toastMsg">Hello</div>
+  </div>
+
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>BM Fun Lab <span style="opacity:.75">🧪</span></h1>
+        <p>Dark glassy mini-games for when you’re bored (or avoiding responsibilities).</p>
+      </div>
+
+      <div class="top-actions">
+        <div class="pill">
+          <div>
+            <div><strong id="statPlays">0</strong> plays</div>
+            <small id="statStreak">best streak: 0</small>
+          </div>
+        </div>
+        <button class="btn" id="btnReset">Reset stats</button>
+        <button class="btn primary" id="btnChaos">CHAOS</button>
+      </div>
+    </header>
+
+    <div class="grid">
+
+      <!-- SLOT -->
+      <section class="card" id="cardSlot">
+        <h2>
+          <span>🎰 Emoji Slot</span>
+          <span style="color:var(--muted); font-size:12px;">3 match = win</span>
+        </h2>
+        <p class="sub">Pull the lever, twin. If all three emojis match you get a win streak boost.</p>
+
+        <div class="display">
+          <div class="big glow" id="slotDisplay">🍒&nbsp;&nbsp;🍋&nbsp;&nbsp;🍇</div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button class="btn primary" id="btnSpin">Spin</button>
+          <button class="btn" id="btnAuto">Auto x10</button>
+          <div style="flex:1"></div>
+          <div style="color:var(--muted); font-size:13px;">wins: <strong id="slotWins">0</strong></div>
+        </div>
+
+        <div class="tiny">
+          <span>streak bonus: <strong id="slotStreakBonus">x1</strong></span>
+          <span>last result: <strong id="slotLast">—</strong></span>
+        </div>
+      </section>
+
+      <!-- DICE -->
+      <section class="card" id="cardDice">
+        <h2>
+          <span>🎲 Dice Roll</span>
+          <span style="color:var(--muted); font-size:12px;">d6 + d20</span>
+        </h2>
+        <p class="sub">Roll both. If you hit a 6 on d6, it “crits” and boosts your best streak.</p>
+
+        <div class="display">
+          <div class="big" id="diceDisplay">d6: 1 · d20: 1</div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button class="btn primary" id="btnRoll">Roll</button>
+          <button class="btn" id="btnRoll20">Roll d20 only</button>
+          <div style="flex:1"></div>
+          <div style="color:var(--muted); font-size:13px;">crits: <strong id="diceCrits">0</strong></div>
+        </div>
+
+        <div class="tiny">
+          <span>avg d20: <strong id="diceAvg">—</strong></span>
+          <span>last: <strong id="diceLast">—</strong></span>
+        </div>
+      </section>
+
+      <!-- COIN -->
+      <section class="card" id="cardCoin">
+        <h2>
+          <span>🪙 Coin Flip</span>
+          <span style="color:var(--muted); font-size:12px;">pick a side</span>
+        </h2>
+        <p class="sub">Call it right and your streak climbs. Call it wrong and the coin laughs at you.</p>
+
+        <div class="display">
+          <div class="big" id="coinDisplay">—</div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button class="btn primary" id="btnHeads">Heads</button>
+          <button class="btn primary" id="btnTails">Tails</button>
+          <div style="flex:1"></div>
+          <div style="color:var(--muted); font-size:13px;">accuracy: <strong id="coinAcc">—</strong></div>
+        </div>
+
+        <div class="tiny">
+          <span>correct: <strong id="coinCorrect">0</strong></span>
+          <span>wrong: <strong id="coinWrong">0</strong></span>
+        </div>
+      </section>
+
+      <!-- RNG PICKER -->
+      <section class="card" id="cardPick">
+        <h2>
+          <span>🎯 Random Picker</span>
+          <span style="color:var(--muted); font-size:12px;">wheel-ish</span>
+        </h2>
+        <p class="sub">Throw some options in, then let fate choose. Perfect for “what do I do rn”.</p>
+
+        <div class="row">
+          <label class="sr" for="pickInput">Options</label>
+          <input id="pickInput" placeholder="pizza, code, sleep, roblox..." style="
+            flex:1;
+            min-width:220px;
+            border:1px solid rgba(255,255,255,.12);
+            background: rgba(0,0,0,.22);
+            color: var(--text);
+            border-radius: 14px;
+            padding: 10px 12px;
+            outline:none;
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,.04);
+          " />
+          <button class="btn primary" id="btnPick">Pick</button>
+        </div>
+
+        <div class="display" style="margin-top:12px;">
+          <div class="big" id="pickDisplay">Type options ↑</div>
+        </div>
+
+        <div class="tiny">
+          <span>tip: separate with commas</span>
+          <span>last: <strong id="pickLast">—</strong></span>
+        </div>
+      </section>
+
+    </div>
+
+    <p style="margin:22px 2px 0; color:var(--muted); font-size:13px;">
+      Want this to be even crazier? Add your own games or sounds. This file saves stats in your browser (localStorage).
+    </p>
+  </div>
+
+  <script>
+    // =======================
+    // tiny helpers
+    // =======================
+    const $ = (q) => document.querySelector(q);
+    const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+    const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+    // Vibe: micro sound without any assets (WebAudio beep)
+    function beep(freq=520, dur=0.06){
+      try{
+        const ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.value = freq;
+        g.gain.value = 0.0001;
+        o.connect(g); g.connect(ctx.destination);
+        o.start();
+        const t = ctx.currentTime;
+        g.gain.exponentialRampToValueAtTime(0.06, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.stop(t + dur + 0.01);
+      }catch(e){}
+    }
+
+    function toast(msg, kind="accent"){
+      const el = $("#toast");
+      const dot = $("#toastDot");
+      const out = $("#toastMsg");
+      out.textContent = msg;
+
+      let color = "var(--accent)";
+      if(kind==="good") color = "var(--good)";
+      if(kind==="bad") color = "var(--bad)";
+      dot.style.background = color;
+      dot.style.boxShadow = `0 0 18px ${color.replace("var(", "").replace(")", "")}`;
+
+      el.classList.add("show");
+      clearTimeout(toast.t);
+      toast.t = setTimeout(()=> el.classList.remove("show"), 1800);
+    }
+
+    function bump(el){
+      el.classList.remove("shake");
+      void el.offsetWidth; // reflow
+      el.classList.add("shake");
+    }
+
+    // =======================
+    // stats (localStorage)
+    // =======================
+    const LS_KEY = "bm_funlab_stats_v1";
+    const stats = {
+      plays: 0,
+      bestStreak: 0,
+      streak: 0,
+      slotWins: 0,
+      diceCrits: 0,
+      d20Sum: 0,
+      d20Count: 0,
+      coinCorrect: 0,
+      coinWrong: 0,
+      ...safeJSON(localStorage.getItem(LS_KEY))
+    };
+
+    function safeJSON(s){
+      try{ return s ? JSON.parse(s) : {}; }catch{ return {}; }
+    }
+    function save(){
+      localStorage.setItem(LS_KEY, JSON.stringify(stats));
+      $("#statPlays").textContent = stats.plays;
+      $("#statStreak").textContent = `best streak: ${stats.bestStreak}`;
+      $("#slotWins").textContent = stats.slotWins;
+      $("#diceCrits").textContent = stats.diceCrits;
+
+      const totalFlips = stats.coinCorrect + stats.coinWrong;
+      $("#coinCorrect").textContent = stats.coinCorrect;
+      $("#coinWrong").textContent = stats.coinWrong;
+      $("#coinAcc").textContent = totalFlips ? `${Math.round((stats.coinCorrect/totalFlips)*100)}%` : "—";
+
+      $("#diceAvg").textContent = stats.d20Count ? (stats.d20Sum / stats.d20Count).toFixed(2) : "—";
+    }
+
+    function addPlay(win=false, boost=1){
+      stats.plays += 1;
+      if(win){
+        stats.streak += 1 * boost;
+        stats.streak = Math.floor(stats.streak);
+        stats.bestStreak = Math.max(stats.bestStreak, stats.streak);
+      } else {
+        stats.streak = 0;
+      }
+      save();
+    }
+
+    // =======================
+    // SLOT
+    // =======================
+    const EMOJIS = ["🍒","🍋","🍇","🍉","⭐","💎","🔥","🧊","🍀","👑"];
+    let slotBusy = false;
+
+    function slotSpinOnce(){
+      const a = EMOJIS[rand(0, EMOJIS.length-1)];
+      const b = EMOJIS[rand(0, EMOJIS.length-1)];
+      const c = EMOJIS[rand(0, EMOJIS.length-1)];
+      return [a,b,c];
+    }
+
+    function slotBonus(){
+      // small bonus when you have streak (feels nice, not broken)
+      const b = 1 + Math.floor(stats.streak / 5);
+      return clamp(b, 1, 4);
+    }
+
+    async function spin(){
+      if(slotBusy) return;
+      slotBusy = true;
+
+      const disp = $("#slotDisplay");
+      const card = $("#cardSlot");
+      bump(card);
+
+      const frames = 16;
+      for(let i=0;i<frames;i++){
+        const [a,b,c] = slotSpinOnce();
+        disp.innerHTML = `${a}&nbsp;&nbsp;${b}&nbsp;&nbsp;${c}`;
+        beep(420 + i*10, 0.03);
+        await wait(32 + i*4);
+      }
+
+      const [a,b,c] = slotSpinOnce();
+      disp.innerHTML = `${a}&nbsp;&nbsp;${b}&nbsp;&nbsp;${c}`;
+
+      const win = (a===b && b===c);
+      const bonus = slotBonus();
+      $("#slotStreakBonus").textContent = `x${bonus}`;
+
+      if(win){
+        stats.slotWins += 1;
+        addPlay(true, bonus);
+        $("#slotLast").textContent = "WIN";
+        toast(`JACKPOT ${a}${b}${c}  (+streak x${bonus})`, "good");
+        beep(880, 0.08); beep(990, 0.08);
+      } else {
+        addPlay(false, 1);
+        $("#slotLast").textContent = "loss";
+        toast(`Nope… you got ${a}${b}${c}`, "bad");
+        beep(180, 0.08);
+      }
+
+      slotBusy = false;
+    }
+
+    async function auto10(){
+      if(slotBusy) return;
+      toast("Auto spin x10… hold tight 😈");
+      for(let i=0;i<10;i++){
+        await spin();
+        await wait(120);
+      }
+    }
+
+    // =======================
+    // DICE
+    // =======================
+    function rollDice(){
+      const d6 = rand(1,6);
+      const d20 = rand(1,20);
+
+      $("#diceDisplay").textContent = `d6: ${d6} · d20: ${d20}`;
+      $("#diceLast").textContent = `${d6}/${d20}`;
+
+      stats.d20Sum += d20;
+      stats.d20Count += 1;
+
+      const crit = (d6 === 6);
+      if(crit){
+        stats.diceCrits += 1;
+        addPlay(true, 2);
+        toast("CRIT! d6 hit 6 (+streak boost)", "good");
+        beep(740, 0.08); beep(920, 0.08);
+      }else{
+        addPlay(false, 1);
+        toast("Rolled. No crit 😔", "accent");
+        beep(420, 0.06);
+      }
+
+      bump($("#cardDice"));
+      save();
+    }
+
+    function rollD20Only(){
+      const d20 = rand(1,20);
+      $("#diceDisplay").textContent = `d20: ${d20} (solo)`;
+      $("#diceLast").textContent = `—/${d20}`;
+      stats.d20Sum += d20;
+      stats.d20Count += 1;
+      addPlay(true, 1);
+      toast(`d20 says: ${d20}`, "accent");
+      beep(520, 0.06);
+      bump($("#cardDice"));
+      save();
+    }
+
+    // =======================
+    // COIN
+    // =======================
+    function flip(call){
+      const result = Math.random() < 0.5 ? "Heads" : "Tails";
+      const emoji = result === "Heads" ? "🙂‍↕️" : "🙂‍↔️";
+      $("#coinDisplay").textContent = `${emoji} ${result}`;
+
+      const correct = (call === result);
+      if(correct){
+        stats.coinCorrect += 1;
+        addPlay(true, 1);
+        toast(`You called it. ${result} ✅`, "good");
+        beep(760, 0.07);
+      }else{
+        stats.coinWrong += 1;
+        addPlay(false, 1);
+        toast(`WRONG 😭 It was ${result}`, "bad");
+        beep(220, 0.08);
+      }
+      bump($("#cardCoin"));
+      save();
+    }
+
+    // =======================
+    // PICKER
+    // =======================
+    function pick(){
+      const raw = $("#pickInput").value || "";
+      const items = raw.split(",").map(s => s.trim()).filter(Boolean);
+      if(items.length < 2){
+        toast("Give me at least 2 options, twin 😤", "bad");
+        bump($("#cardPick"));
+        return;
+      }
+      // spin effect
+      const out = $("#pickDisplay");
+      bump($("#cardPick"));
+
+      let i=0;
+      const spins = 18;
+      const timer = setInterval(()=>{
+        out.textContent = items[i % items.length];
+        beep(420 + (i*8), 0.02);
+        i++;
+        if(i>=spins){
+          clearInterval(timer);
+          const choice = items[rand(0, items.length-1)];
+          out.textContent = choice;
+          $("#pickLast").textContent = choice;
+          addPlay(true, 1);
+          toast(`Fate picked: ${choice}`, "accent");
+          beep(880, 0.06);
+          save();
+        }
+      }, 60);
+    }
+
+    // =======================
+    // CHAOS BUTTON
+    // =======================
+    async function chaos(){
+      const effects = [
+        async()=>{ toast("CHAOS: Auto spin x10 😈"); await auto10(); },
+        async()=>{ toast("CHAOS: Dice spree (5 rolls)"); for(let i=0;i<5;i++){ rollDice(); await wait(120);} },
+        async()=>{ toast("CHAOS: Coin flip roulette (7 flips)"); const calls=["Heads","Tails"]; for(let i=0;i<7;i++){ flip(calls[rand(0,1)]); await wait(110);} },
+        async()=>{ toast("CHAOS: Screen shake!"); bump(document.body); beep(140,0.12); },
+        async()=>{ toast("CHAOS: You get a free streak point 😎","good"); stats.streak += 1; stats.bestStreak = Math.max(stats.bestStreak, stats.streak); save(); },
+      ];
+      bump($("#btnChaos"));
+      await effects[rand(0, effects.length-1)]();
+    }
+
+    // =======================
+    // reset
+    // =======================
+    function resetStats(){
+      localStorage.removeItem(LS_KEY);
+      Object.keys(stats).forEach(k => delete stats[k]);
+      Object.assign(stats, {
+        plays: 0, bestStreak: 0, streak: 0,
+        slotWins: 0, diceCrits: 0, d20Sum: 0, d20Count: 0,
+        coinCorrect: 0, coinWrong: 0
+      });
+      save();
+      toast("Stats reset. Fresh slate, twin 🧼", "accent");
+    }
+
+    function wait(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+    // wire up
+    $("#btnSpin").addEventListener("click", spin);
+    $("#btnAuto").addEventListener("click", auto10);
+
+    $("#btnRoll").addEventListener("click", rollDice);
+    $("#btnRoll20").addEventListener("click", rollD20Only);
+
+    $("#btnHeads").addEventListener("click", ()=>flip("Heads"));
+    $("#btnTails").addEventListener("click", ()=>flip("Tails"));
+
+    $
